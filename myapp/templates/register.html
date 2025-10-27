@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Rejestracja{% endblock %}
+
+{% block content %}
+<div class="container mx-auto max-w-md py-8">
+  <h1 class="text-2xl font-semibold mb-6 text-center">Załóż konto</h1>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+
+    {#— Wyświetl błędy formularza (globalne) —#}
+    {% if form.non_field_errors %}
+      <div class="bg-red-100 text-red-700 p-2 rounded">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    {#— Pola —#}
+    <div>
+      {{ form.username.label_tag }}
+      {{ form.username }}
+      {{ form.username.errors }}
+    </div>
+
+    <div>
+      {{ form.email.label_tag }}
+      {{ form.email }}
+      {{ form.email.errors }}
+    </div>
+
+    <div>
+      {{ form.password.label_tag }}
+      {{ form.password }}
+      {{ form.password.errors }}
+    </div>
+
+    <button type="submit"
+            class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded">
+      Zarejestruj
+    </button>
+  </form>
+
+  <p class="mt-4 text-center text-sm">
+    Masz już konto?
+    <a href="{% url 'login' %}" class="text-blue-600 hover:underline">Zaloguj się</a>
+  </p>
+</div>
+{% endblock %}

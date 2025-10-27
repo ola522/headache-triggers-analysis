@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Historia{% endblock %}
+
+{% block content %}
+<h1>Historia bólów głowy</h1>
+
+<hr>
+<h4>W ciągu ostatnich 90 dni ból najczęściej pojawiał się w:</h3>
+<ul>
+  <li><strong>Dzień tygodnia:</strong> {{ stats.top_weekday }}</li>
+  <li><strong>Godzina:</strong> {% if stats.top_hour is not None %}{{ stats.top_hour }}:00{% else %}—{% endif %}</li>
+  <li><strong>Liczba dni z bólem:</strong> {{ stats.days_with_headache }}</li>
+</ul>
+
+<div style="max-width:1200px; height:1600px; margin:16px 0;">
+  <canvas id="gridChart"></canvas>
+</div>
+
+{{ labels_y|json_script:"labels-y" }}
+{{ segments|json_script:"segments-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>
+  const labelsY = JSON.parse(document.getElementById('labels-y').textContent);
+  const segRaw  = JSON.parse(document.getElementById('segments-data').textContent);
+
+  // Zamieniamy null na NaN i zachowujemy pola date/time
+  const seg = segRaw.map(p => {
+    if (p.x === null || p.y === null) return {x: NaN, y: NaN};
+    return p;
+  });
+
+  new Chart(document.getElementById('gridChart'), {
+    type: 'line',
+    data: {
+      datasets: [{
+        label: 'Epizody bólu (linie)',
+        data: seg,
+        parsing: false,
+        borderColor: '#e74c3c',
+        borderWidth: 3,
+        pointRadius: 0,
+        spanGaps: false
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          type: 'linear',
+          min: 0,
+          max: 24,
+          title: { display: true, text: 'Godzina' },
+          ticks: {
+            stepSize: 1,
+            callback: v => v + ':00'
+          }
+        },
+        y: {
+          type: 'category',
+          labels: labelsY,
+          reverse: true,
+          title: { display: true, text: 'Dzień' }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          mode: 'nearest',
+          intersect: false,
+          callbacks: {
+            label: ctx => {
+              const point = ctx.raw;
+              if (!point || !point.date) return '';
+              return `${point.date} ${point.time}`;
+            }
+          }
+        }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

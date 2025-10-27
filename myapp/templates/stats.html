@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Statystyki{% endblock %}
+
+{% block content %}
+<h1 class="mb-3">Statystyki modelu</h1>
+
+{% if msg %}
+  <p>{{ msg }}</p>
+{% else %}
+  <p>
+    Ostatnia aktualizacja predykcji: <strong>{{ model_ver }}</strong>
+  </p>
+  <p> Brier score: <span class="badge text-bg-secondary">{{ brier }}</span></p>
+
+  <h5>Top 5 cech wpływających na Twój ból głowy:</h5>
+  <ol>
+    {% for name, val, desc in pairs %}
+      <li>{{ desc }}</li>
+    {% endfor %}
+  </ol>
+
+  <h5 class="mt-4">Rozkład istotności tych cech:</h5>
+  <p><b>Jak czytać wykresy?</b></p>
+  <p>Na osi X znajdują się wartości cech (np ciśnienie, temperatura). Na osi Y znajduje się istotność  tej cechy - im, dalej od 0, tym cecha jest ważniejsza. 
+    Ponadto dodatnia wartość zwiększa prawdopodobieństwo bólu głowy, wartość ujemna zmiejsza to prawdopodobieństwo.</p>
+  <div class="row justify-content-center">
+    {% for feat, img, desc in dep_imgs %}
+        <div class="col-12 mb-4 d-flex justify-content-center">
+        <figure class="m-0 w-100" style="max-width:500px;">
+            <img src="data:image/png;base64,{{ img }}"
+                class="img-fluid border w-100">
+            <figcaption class="figure-caption text-center mt-2">
+            {{ desc }}
+            </figcaption>
+        </figure>
+        </div>
+    {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

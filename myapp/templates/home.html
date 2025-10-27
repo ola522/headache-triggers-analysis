@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Home Page{% endblock %}
+
+{% block content %}
+<div class="page"></div>
+  <h1 class="mb-5">Prognoza bólu głowy</h1>
+  <p>Witaj w aplikacji, która przewiduje bóle główy!</p>
+  <p>Na podstawie Twoich obserwacji oraz informacji na temat pogody w Twojej okolicy, model predykcyjny przewidzi następne pojawienie się bólu głowy.
+Na poniższym wykresie pokazana jest prognoza ryzyka na poszczególne godziny dnia — czerwone punkty to wysokie prawdopodobieństwo, żółte średnie, a zielone niskie.
+Dzięki temu możesz lepiej planować swój dzień i minimalizować czynniki sprzyjające bólowi głowy:)</p>
+  
+  {% if pct_user is not None %}
+  <p>Twój model trenował się w {{ pct_user|floatformat:1 }} % na Twoich
+     danych i w {{ pct_root|floatformat:1 }} % na danych wzorcowych.</p>
+{% else %}
+  <p>Brak statystyk proporcji danych.</p>
+{% endif %}
+
+  <div class="d-flex justify-content-center mb-5">
+    <div class="btn-group">
+      {% for idx in day_offsets %}
+        <a href="{% url 'home' %}?d={{ idx }}"
+          class="btn btn-lg {% if offset == idx %}btn-primary{% else %}btn-outline-primary{% endif %}">
+          {% if idx == 0 %}dziś{% elif idx == 1 %}jutro{% else %}pojutrze{% endif %}
+        </a>
+      {% endfor %}
+    </div></div>
+
+  <h5 class="mb-3">{{ day_label }}</h5>
+
+
+  {% if has_points %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <div style="height: 420px;">
+          <canvas id="headacheChart" aria-label="Wykres prawdopodobieństwa bólu głowy"></canvas>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert-info">Brak danych do wyświetlenia wykresu dla wybranego dnia.</div>
+  {% endif %}
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
+
+<script>
+  (function() {
+    const payload = JSON.parse('{{ chart_json|escapejs }}');
+    
+
+    const pointColors = payload.values.map(v => {
+      if (v >= 75) return '#dc3545';   // Bootstrap danger
+      if (v >= 25) return '#ffc107';   // Bootstrap warning
+      return '#198754';                 // Bootstrap success
+    });
+
+    const ctx = document.getElementById('headacheChart');
+    if (!ctx) return;
+
+    // Rejestracja pluginu etykiet
+    Chart.register(ChartDataLabels);
+
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: payload.labels,
+        datasets: [{
+          label: 'Prawdopodobieństwo bólu głowy (%)',
+          data: payload.values,
+          fill: false,
+          tension: 0.3,
+          borderWidth: 2,
+          // NIE ustawiamy koloru linii na sztywno — Chart.js dobierze domyślny.
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: pointColors
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'nearest', intersect: false },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 110,  // skala do 110%
+            title: { display: true, text: '%' },
+            ticks: {
+              callback: (v) => v + ' %'
+            }
+          },
+          x: {
+            title: { display: true, text: 'godzina' }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => (ctx.parsed.y ?? 0).toFixed(1) + ' %'
+            }
+          },
+          datalabels: {
+            align: 'top',
+            anchor: 'end',
+            offset: 4,
+            formatter: (v) => (v ?? 0).toFixed(1) + ' %',
+            // automatycznie chowa bardzo małe wartości, jeśli chcesz:
+            // display: (ctx) => (ctx.raw >= 0.1)
+          }
+        }
+      }
+    });
+  })();
+</script>
+
+{% endblock %}

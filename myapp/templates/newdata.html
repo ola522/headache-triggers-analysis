@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dodaj rejestr{% endblock %}
+{% block content %}
+<h1 class="mb-5">Dodaj nowe dane</h1>
+<form method="post" id="headacheForm">
+  {% csrf_token %}
+  {{ form.date.label }} {{ form.date }}<br>
+  {{ form.start_hour.label }} {{ form.start_hour }} –
+  {{ form.end_hour.label }} {{ form.end_hour }}<br>
+
+  {{ form.latitude }} {{ form.longitude }} {{ form.city }}
+
+  <p id="geoStatus">⏳ czekam na lokalizację…</p>
+  <button type="submit" id="submitBtn" disabled>Zapisz</button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const status   = document.getElementById("geoStatus");
+  const submit   = document.getElementById("submitBtn");
+  const latInp   = document.getElementById("id_latitude");
+  const lonInp   = document.getElementById("id_longitude");
+  const cityInp  = document.getElementById("id_city");
+
+  if (!navigator.geolocation) {
+    status.textContent = "🔒 Twoja przeglądarka nie obsługuje geolokalizacji.";
+    submit.disabled = false;            // pozwól zapisać ręcznie
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    // ① ────────── SUKCES ──────────
+    pos => {
+      const lat = pos.coords.latitude.toFixed(4);
+      const lon = pos.coords.longitude.toFixed(4);
+
+      latInp.value = lat;
+      lonInp.value = lon;
+
+      /* ①a: przycisk od razu aktywny */
+      submit.disabled = false;
+      status.textContent = `📍 ${lat}, ${lon}`;
+
+      /* ②: reverse-geocoding już w tle */
+      fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}`, {
+          headers: {"Accept-Language": "pl", "User-Agent": "headache-app/1.0"}
+        })
+        .then(r => r.json())
+        .then(data => {
+          const city = data.address.city || data.address.town ||
+                       data.address.village || data.address.hamlet;
+          if (city) {
+            cityInp.value = city;
+            status.textContent = `📍 ${city}`;
+          }
+        })
+        .catch(() => {/* milcz – zostaje lat/lon */});
+    },
+    // ③ ────────── BŁĄD ──────────
+    err => {
+      status.textContent = "❌ Geo-błąd: " + err.message;
+      submit.disabled = false;          // pozwól wpisać ręcznie
+    },
+    /* Opcje */
+    { enableHighAccuracy: false,
+      timeout: 5000,        /* skróć do 5 s */
+      maximumAge: 600000 }  /* akceptuj cache ≤ 10 min */
+  );
+});
+</script>
+{% endblock %}

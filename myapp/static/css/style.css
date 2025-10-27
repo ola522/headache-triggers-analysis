@@ -1,0 +1,130 @@
+:root {
+  --hc-primary: #5E936C;          /* Bootstrap 5 zielony “success” */
+  --hc-bg:      #f8f9fa;          /* jasny szary */
+  --hc-dark:    #212529;
+  --hc-dark-green: #3E5F44;
+  --hc-secondary: #93DA97;
+  --hc-shadow:  0 2px 4px rgba(0,0,0,.08);
+  --risk-low:    #249743;   
+  --risk-mid:    #F6C857;   
+  --risk-high:   #D9534F;
+}
+html, body {
+  height: 100%;
+}
+
+footer {
+  margin-top: auto;
+}
+
+/* ====== BODY ============================================================== */
+body {
+  background: var(--hc-bg);
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: var(--hc-dark);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ====== NAVBAR =========================================================== */
+.navbar.hc {
+  width: 100%;
+  box-shadow: var(--hc-shadow);
+  background: #fff;
+  padding-top: .5rem;
+  padding-bottom: .5rem;
+}
+
+.navbar.hc .navbar-brand {
+  font-weight: 600;
+  margin-right: 2rem;   
+}
+
+.navbar.hc .nav-link {
+  padding-left: 1rem;
+  padding-right: 1rem;
+  color: var(--hc-dark);
+  font-weight: 500;
+}
+
+.navbar-content {
+    display: flex;
+    justify-content: center; /* wyśrodkowanie w poziomie */
+    align-items: center;     /* wyśrodkowanie w pionie */
+    max-width: 1200px;       /* szerokość kontenera */
+    margin: 0 auto;          /* wyśrodkowanie kontenera */
+    color: white;
+}
+
+.navbar.hc .nav-link:hover,
+.navbar.hc .nav-link.active {
+  color: var(--hc-dark-green);
+}
+
+/* ====== CARDS / PANE ===================================================== */
+.card {
+  border: none;
+  box-shadow: var(--hc-shadow);
+  border-radius: .5rem;
+}
+
+.card-body {
+  padding: .75rem;
+}
+
+.table thead th {
+  background: #e9ecef;
+}
+
+.figure-caption {
+  font-size: 1.2rem;      /* mniejszy tekst */
+  color: #6c757d;         /* Bootstrap-owy szary */
+}
+
+.btn-primary {
+  background-color: var(--hc-primary);   /* #5E936C */
+  border-color:     var(--hc-primary);
+  color: #fff;
+}
+
+.btn-primary:hover,
+.btn-primary:focus,
+.btn-primary:active,
+.btn-primary.active {
+  background-color: var(--hc-dark-green);   /* #3E5F44 – ciemniejszy na hover */
+  border-color:     var(--hc-dark-green);
+}
+
+.btn-outline-primary {
+  color:         var(--hc-primary);
+  border-color:  var(--hc-primary);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:focus,
+.btn-outline-primary:active,
+.btn-outline-primary.active {
+  background-color: var(--hc-primary);
+  color: #fff;
+  border-color: var(--hc-primary);
+}
+
+.bg-success { background-color: var(--risk-low)  !important; color:#fff !important; }
+
+.bg-warning { background-color: var(--risk-mid)  !important;
+              color:#212529 !important; }          /* żółty – ciemny tekst lepszy dla kontrastu */
+
+.bg-danger  { background-color: var(--risk-high) !important; color:#fff !important; }
+
+.forecast-card {
+  min-width: 6.5rem;    /* szerokość jednego kafelka */
+  flex: 0 0 6.5rem;
+}
+.forecast-card .card-body { padding: 1rem; }
+
+.page {
+  width: 70%;        /* możesz dać np. 720px zamiast % */
+  max-width: 100%;   /* zabezpieczenie na wąskich ekranach */
+  margin-left: auto;
+  margin-right: auto;
+}
